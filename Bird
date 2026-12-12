@@ -1,0 +1,65 @@
+import random, sys, pygame
+pygame.init()
+W, H = 480, 680
+scr = pygame.display.set_mode((W, H))
+clk = pygame.time.Clock()
+fnt = pygame.font.SysFont("consolas", 26, bold=True)
+GAP, PW, SPD = 155, 64, 190
+
+def reset():
+    return H * 0.45, 0.0, [], 0, 1.4, False
+by, vy, pipes, score, t_pipe, dead = reset()
+while True:
+    dt = min(0.033, clk.tick(60) / 1000.0)
+    for e in pygame.event.get():
+        if e.type == pygame.QUIT:
+            pygame.quit(); sys.exit()
+        if e.type == pygame.KEYDOWN:
+            if e.key in (pygame.K_SPACE, pygame.K_UP, pygame.K_w) and not dead:
+                vy = -345.0
+            if e.key == pygame.K_r and dead:
+                by, vy, pipes, score, t_pipe, dead = reset()
+        if e.type == pygame.MOUSEBUTTONDOWN and e.button == 1 and not dead:
+            vy = -345.0
+    if not dead:
+        vy += 1050.0 * dt
+        by += vy * dt
+        t_pipe -= dt
+        if t_pipe <= 0:
+            t_pipe = 1.42
+            pipes.append([float(W), float(random.randint(110, H - 110 - GAP)), False])
+        bird = pygame.Rect(102, int(by) - 13, 32, 26)
+        for p in pipes:
+            p[0] -= SPD * dt
+            if bird.colliderect(pygame.Rect(int(p[0]), 0, PW, int(p[1]))) or bird.colliderect(
+                    pygame.Rect(int(p[0]), int(p[1] + GAP), PW, H - int(p[1] + GAP))
+            ):
+                dead = True
+            if not p[2] and p[0] + PW < bird.x:
+                p[2] = True; score += 1
+        pipes = [p for p in pipes if p[0] > -PW - 10]
+        if by - 14 < 0 or by + 14 > H:
+            dead = True
+    scr.fill((20, 26, 44))
+    for px, gy, _ in pipes:
+        pygame.draw.rect(scr, (72, 204, 112), (int(px), 0, PW, int(gy)), border_radius=5)
+        pygame.draw.rect(scr, (72, 204, 112), (int(px), int(gy + GAP), PW, H - int(gy + GAP)), border_radius=5)
+    bx, iy = 118, int(by)
+    wing_dy = -4 if vy < -60 else (4 if vy > 160 else 0)
+    pygame.draw.ellipse(scr, (255, 208, 60), (bx - 17, iy - 13, 34, 26))
+    pygame.draw.ellipse(scr, (255, 240, 150), (bx - 12, iy - 3 + wing_dy, 16, 10))
+    pygame.draw.polygon(scr, (255, 120, 40), [(bx + 14, iy - 4), (bx + 24, iy + 1), (bx + 14, iy + 6)])
+    pygame.draw.circle(scr, (25, 25, 35), (bx + 7, iy - 5), 3)
+    scr.blit(fnt.render(f"Score: {score}", True, (245, 248, 255)), (16, 14))
+    if dead:
+        m = fnt.render("GAME OVER — Press R", True, (255, 95, 125))
+        scr.blit(m, m.get_rect(center=(W // 2, H // 2)))
+    pygame.display.flip()
+
+
+
+
+
+
+
+
