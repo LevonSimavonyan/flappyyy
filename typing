@@ -1,0 +1,68 @@
+import tkinter as tk
+import random
+WORDS = ["hello","roblox","minecraft","apple"]
+score = 0
+speed = 2
+remaining = ""
+def new_word():
+    global remaining
+    remaining = random.choice(WORDS)
+    canvas.coords(word_text, random.randint(70, 330), 20)
+    canvas.itemconfig(word_text, text=remaining, fill="white")
+    entry.delete(0, tk.END)
+
+
+def check_input(*args):
+    global score, speed, remaining
+    if not remaining or entry.get() == "":
+        return
+    typed = entry.get().lower()
+    if remaining.startswith(typed):
+        remaining = remaining[len(typed):]
+        entry.delete(0, tk.END)
+        if not remaining:
+            score += 1
+            speed += 0.3
+            root.title(f"Score: {score}")
+            new_word()
+        else:
+            canvas.itemconfig(word_text, text=remaining)
+    else:
+        entry.delete(0, tk.END)
+
+
+
+def game_loop():
+    canvas.move(word_text, 0, speed)
+    if canvas.coords(word_text)[1] >= 430:
+        canvas.itemconfig(word_text, text="LOOOSE!", fill="red")
+        entry.config(state="disabled")
+    else:
+        root.after(30, game_loop)
+
+
+root = tk.Tk()
+root.title("Score: 0")
+canvas = tk.Canvas(root, width=400, height=450, bg="#1e1e1e")
+canvas.pack()
+canvas.create_line(0, 430, 400, 430, fill="red", width=3)
+
+word_text = canvas.create_text(200, 20, text="", fill="white", font=("Arial", 20, "bold"))
+
+
+entry_var = tk.StringVar()
+entry_var.trace_add("write", check_input)
+entry = tk.Entry(root, textvariable=entry_var, font=("Arial", 16), justify="center")
+entry.pack(fill="x", padx=10, pady=10)
+entry.focus()
+new_word()
+game_loop()
+root.mainloop()
+
+
+
+
+
+
+
+
