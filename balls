@@ -1,0 +1,13 @@
+local button = script.Parent
+button.ClickDetector.MouseClick:Connect(function(player)
+	for i = 1, 100 do
+		local ball = Instance.new("Part")
+		ball.Shape = Enum.PartType.Ball
+		ball.Size = Vector3.new(2, 2, 2)
+		ball.BrickColor = BrickColor.Random()
+		ball.Position = button.Position + Vector3.new(math.random(-10, 10), 30, math.random(-10, 10))
+		ball.Parent = workspace
+		game:GetService("Debris"):AddItem(ball, 10)
+		task.wait(0.05)
+	end
+end)
