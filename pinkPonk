@@ -1,0 +1,38 @@
+import tkinter as tk, random
+W, H, PW, PH, B = 800, 500, 15, 100, 20
+root = tk.Tk()
+c = tk.Canvas(root, width=W, height=H, bg="black")
+c.pack()
+p = c.create_rectangle(20, H//2-PH//2, 20+PW, H//2+PH//2, fill="cyan")
+b = c.create_rectangle(W-20-PW, H//2-PH//2, W-20, H//2+PH//2, fill="orange")
+ball = c.create_oval(W//2-B//2, H//2-B//2, W//2+B//2, H//2+B//2, fill="white")
+sp = [0, 0]
+txt = c.create_text(W//2, 35, text="0 : 0", fill="white", font=("Arial", 28))
+
+def reset():
+    global dx, dy
+    c.coords(ball, W // 2 - B // 2, H // 2 - B // 2, W // 2 + B // 2, H // 2 + B // 2)
+    dx, dy = 6 * random.choice((-1, 1)), 5 * random.choice((-1, 1))
+    c.itemconfig(txt, text=f"{sp[0]} : {sp[1]}")
+def move_p(e):
+    y = max(0, min(H - PH, e.y - PH//2))
+    c.coords(p, 20, y, 20+PW, y+PH)
+def hit(pad, bl):
+    return bl[0] < pad[2] and bl[2] > pad[0] and bl[1] < pad[3] and bl[3] > pad[1]
+
+def tick():
+    global dx, dy
+    c.move(ball, dx, dy)
+    bc, pc, botc = c.coords(ball), c.coords(p), c.coords(b)
+    by = max(0, min(H - PH, (bc[1] + bc[3]) / 2 - PH // 2))
+    step = max(-5, min(5, by - botc[1]))
+    c.move(b, 0, step)
+    if bc[1] <= 0 or bc[3] >= H: dy = -dy
+    if (dx < 0 and hit(pc, bc)) or (dx > 0 and hit(botc, bc)): dx, dy = -dx * 1.05, dy * 1.05
+    if bc[0] <= 0: sp[1] += 1; reset()
+    elif bc[2] >= W: sp[0] += 1; reset()
+    root.after(16, tick)
+c.bind("<Motion>", move_p)
+reset()
+tick()
+root.mainloop()
